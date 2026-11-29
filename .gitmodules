@@ -1,4 +1,4 @@
 [submodule "portablekit"]
 	path = portablekit
-	url = https://github.com/zexk/PortableKit
-	branch = mgs
+	url = https://github.com/gusdslara/PortableKit
+	branch = android-wear

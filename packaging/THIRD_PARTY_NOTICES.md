@@ -31,6 +31,14 @@ Read and write the PNG images of HD texture packs. Copyright (c) 2017 Sean Barre
 
 Hashes textures for HD texture packs. Copyright (c) 2012-2021 Yann Collet. BSD 2-Clause License: `xxHash-LICENSE.txt`. <https://github.com/Cyan4973/xxHash>
 
+### ZXing core 3.5.3 (Wear OS APK only)
+
+Draws the QR code of the watch's transfer screen. Copyright ZXing authors.
+Apache License 2.0: <https://www.apache.org/licenses/LICENSE-2.0>.
+
+- Packed into the app's code (`classes.dex`)
+- Source: <https://github.com/zxing/zxing/tree/zxing-3.5.3>; jar <https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar> (SHA-256 `8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82`)
+
 ## Shipped as separate libraries
 
 These are dynamically linked shared libraries in `lib/`. They are unmodified builds of the upstream releases below. You may replace them with your own builds of the same or a compatible version.
@@ -41,6 +49,7 @@ Window, input and audio output. Copyright (C) 1997-2026 Sam Lantinga. zlib Licen
 
 - Library: `libSDL3.so.0`
 - Source: <https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-3.4.16.tar.gz> (SHA-256 `7322236cd12090c3eb40b9728be4d49c76f66ad17d04369584d4ecad5cf77c68`)
+- Android APKs ship SDL3 3.4.20 as `libSDL3.so`: <https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.tar.gz> (SHA-256 `f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f`)
 
 ### FFmpeg 7.1.5
 
