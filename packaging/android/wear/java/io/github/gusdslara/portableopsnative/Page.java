@@ -52,7 +52,7 @@ final class Page {
                 "viaWifi", "Recebendo pelo Wi-Fi",
                 "viaBt", "Recebendo pelo Bluetooth",
                 "hotspotStarting", "Criando a rede do relógio...",
-                "hotspotFail", "Sem rede própria aqui. Use o app do celular ou o roteador do celular.",
+                "hotspotFail", "Sem rede própria aqui. Use o roteador do celular (ancoragem).",
                 "checkWatch", "O relógio encerrou a conexão. Confira a tela dele: se o jogo abriu, deu certo.",
                 "files", "arquivos",
                 "skipped", "ignorado");
@@ -85,7 +85,7 @@ final class Page {
                 "viaWifi", "Receiving over Wi-Fi",
                 "viaBt", "Receiving over Bluetooth",
                 "hotspotStarting", "Starting the watch network...",
-                "hotspotFail", "No own network here. Use the phone app or your phone's hotspot.",
+                "hotspotFail", "No own network here. Use your phone's hotspot.",
                 "checkWatch", "The watch closed the connection. Check its screen: if the game opened, it worked.",
                 "files", "files",
                 "skipped", "skipped");

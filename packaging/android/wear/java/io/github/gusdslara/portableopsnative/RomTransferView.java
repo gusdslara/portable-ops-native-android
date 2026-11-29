@@ -256,11 +256,11 @@ public class RomTransferView extends View {
         }
         String[] hints;
         if (qr == null) {
-            hints = pt ? new String[]{"Procurando Wi-Fi...", "Sem Wi-Fi? Toque: rede do relógio", "Ou use o app do celular (Bluetooth)"}
-                       : new String[]{"Looking for Wi-Fi...", "No Wi-Fi? Tap: watch network", "Or use the phone app (Bluetooth)"};
+            hints = pt ? new String[]{"Procurando Wi-Fi...", "Sem Wi-Fi? Toque: rede do relógio", "Envie o .iso do seu UMD"}
+                       : new String[]{"Looking for Wi-Fi...", "No Wi-Fi? Tap: watch network", "Send the .iso of your UMD"};
         } else {
-            hints = pt ? new String[]{"Escaneie ou digite no navegador", "Ou use o app do celular (Bluetooth)", "Sem roteador? Segure: rede do relógio"}
-                       : new String[]{"Scan or type it in a browser", "Or use the phone app (Bluetooth)", "No router? Hold: watch network"};
+            hints = pt ? new String[]{"Escaneie ou digite no navegador", "Pode bloquear: o envio continua", "Sem roteador? Segure: rede do relógio"}
+                       : new String[]{"Scan or type it in a browser", "Locking is fine: it keeps going", "No router? Hold: watch network"};
         }
         return hints[hintIndex % hints.length];
     }
@@ -318,7 +318,7 @@ public class RomTransferView extends View {
         } else {
             statusPaint.setColor(0xFF8A8A8A);
             statusPaint.setTextSize(r * 0.075f);
-            c.drawText(hotspot ? (pt ? "Rede do relógio" : "Watch network") : "Wi-Fi · Bluetooth", cx, cy, statusPaint);
+            c.drawText(hotspot ? (pt ? "Rede do relógio" : "Watch network") : "Wi-Fi", cx, cy, statusPaint);
         }
 
         // Address the user can type (no "http://": browsers accept it, and it reads bigger),
