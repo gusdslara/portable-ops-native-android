@@ -73,20 +73,22 @@ inline void update(psprecomp::GuestMemory &memory, std::uint32_t player) {
 }
 
 // The glyphs, by input::touch::Control (Triangle, Circle, Cross, Square, L,
-// R, Start, Select, Menu). PO's controls: Square attacks (a punch bare-handed,
-// the equipped weapon otherwise), Circle is CQC, Cross crouches (a dive while
-// running), Triangle is the action button (doors, ladders, the Fulton), L
-// looks in first person, R aims, Select opens the map and Start pauses.
+// R, Start, Select, Menu). Checked in PO on a phone (US 1.02, the prison):
+// Cross crouches (the game's own tutorial says so) and dives while running,
+// R holds the first-person view, Start pauses. Square attacks (a punch
+// bare-handed, the equipped weapon otherwise), Circle is CQC and Triangle the
+// action button (doors, ladders, the Fulton). L and Select did nothing
+// visible there, so they keep their PSP names rather than a guessed icon.
 inline void glyphs(portablekit::input::touch::Glyphs &out) {
     using portablekit::input::touch::Glyph;
     out[0] = Glyph::Action;
     out[1] = Glyph::Grab;
     out[2] = running.load(std::memory_order_relaxed) ? Glyph::Dive : Glyph::Crouch;
     out[3] = armed.load(std::memory_order_relaxed) ? Glyph::Shoot : Glyph::Punch;
-    out[4] = Glyph::Look;
-    out[5] = Glyph::Aim;
+    out[4] = Glyph::Symbol;
+    out[5] = Glyph::Look;
     out[6] = Glyph::Pause;
-    out[7] = Glyph::Map;
+    out[7] = Glyph::Symbol;
     out[8] = Glyph::Menu;
 }
 
