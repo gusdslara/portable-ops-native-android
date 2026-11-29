@@ -106,12 +106,13 @@ inline void feed_camera_stick(psprecomp::Runtime &runtime, const psprecomp::Alle
     const portablekit::camera::Rate stick = portablekit::camera::rate(Source::Stick);
     const portablekit::camera::Turn mouse = portablekit::camera::take(Source::Mouse);
     const portablekit::camera::Turn touch = portablekit::camera::take(Source::Touch);
+    const portablekit::camera::Turn gyro = portablekit::camera::take(Source::Gyro);
     // What the camera could not take last frame (it turns at most 126 a frame)
     // comes first, so a quick swipe turns it as far, only over more frames.
     static float carried_yaw = 0.0f;
     static float carried_pitch = 0.0f;
-    const float motion_yaw = carried_yaw + (mouse.yaw_degrees + touch.yaw_degrees) * kInputPerDegree;
-    const float motion_pitch = carried_pitch + (mouse.pitch_degrees + touch.pitch_degrees) * kInputPerDegree;
+    const float motion_yaw = carried_yaw + (mouse.yaw_degrees + touch.yaw_degrees + gyro.yaw_degrees) * kInputPerDegree;
+    const float motion_pitch = carried_pitch + (mouse.pitch_degrees + touch.pitch_degrees + gyro.pitch_degrees) * kInputPerDegree;
     carried_yaw = 0.0f;
     carried_pitch = 0.0f;
     if (stick.yaw == 0.0f && stick.pitch == 0.0f && motion_yaw == 0.0f && motion_pitch == 0.0f) return;
@@ -161,7 +162,7 @@ inline void feed_camera_stick(psprecomp::Runtime &runtime, const psprecomp::Alle
 }
 
 // The stick is read where the game reads its own; motion sources (mouse,
-// touch) have nowhere to go yet and are dropped rather than left to build up.
+// touch, gyroscope) have nowhere to go yet and are dropped rather than left to build up.
 // Whether first person reads the two sticks the other way round, as the
 // game's choosers (look: 0xb20f4, move: 0xb1cec in PO) decide it.
 [[nodiscard]] inline bool first_person_swapped(psprecomp::GuestMemory &memory, std::uint32_t player) {

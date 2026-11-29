@@ -132,9 +132,22 @@ Install on a watch:
 
 The ISO stays on the device: the game reads it in place.
 
-On round screens the touch controls sit on a ring around the edge and the game
-picture is a 16:9 rectangle inside the circle. Circle confirms and Cross goes
-back, as in the PSP menus (after the name entry, answer YES with Circle).
+Touch controls: the left half of the screen is a floating stick, wherever
+your thumb lands, and a drag on the free right half turns the camera. On a
+phone the face buttons sit on an arc around the bottom-right corner, L and R
+at the top corners. On round screens the controls sit on a ring around the
+edge and the game picture is a 16:9 rectangle inside the circle. Circle
+confirms and Cross goes back, as in the PSP menus (after the name entry,
+answer YES with Circle).
+
+Gyro camera: turning the phone or the watch turns the camera, and tipping it
+looks up or down. It is on by default. Menu → Controls → Gyro camera has the
+switch, the sensitivity and the inverts.
+
+Performance: phones draw at twice the PSP's resolution at 60 frames a
+second. Watches draw 70% of their screen's picture (Menu → Video → Render
+scale) at the game's own 30 frames. Settings you already saved stay as they
+are; Menu → Video → Restore video defaults picks up the new defaults.
 
 Building: generate the main and module corpora from your ISO
 ([docs/BUILDING.md](docs/BUILDING.md)), then

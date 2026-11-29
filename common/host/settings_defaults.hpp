@@ -14,12 +14,20 @@ inline void settings_defaults(portablekit::settings::Settings &values) {
     values.fullscreen = true;
     values.aspect = Aspect::Fill;
     values.interpolation_lead_percent = 100u;
+#if defined(__ANDROID__)
+    // Turning the phone or the watch turns the camera, as the PSP's own
+    // nub cannot; the menu turns it off.
+    values.gyro_camera = true;
+#endif
 #if defined(MGS_WEAR)
-    // A watch: a small screen, a small GPU and a battery. The PSP's own
-    // resolution, no multisampling and the game's 30 frames as they are.
+    // A watch: a small screen, a small GPU and a battery. The 16:9 picture
+    // inside its circle is about 376x212; draw 70% of that (about 263x148)
+    // and scale it up, with no multisampling or anisotropic filtering, and
+    // the game's 30 frames as they are.
     values.internal_scale = 1u;
+    values.render_percent = 70u;
     values.msaa = 1u;
-    values.anisotropy = 2u;
+    values.anisotropy = 1u;
     values.detail_distance_percent = 100u;
     values.frame_rate = FrameRate::Fps30;
 #elif defined(__ANDROID__)
