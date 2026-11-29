@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Original emblem for the Android build: a recovery balloon lifting a crate.
+       Not derived from any Konami artwork. -->
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2efe4"/>
+      <stop offset="1" stop-color="#c9c3ad"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="512" cy="330" rx="210" ry="240" fill="url(#b)"/>
+  <path d="M512 90 v480" stroke="#7d8a5a" stroke-width="18" opacity=".55"/>
+  <path d="M330 220 Q512 300 694 220" fill="none" stroke="#7d8a5a" stroke-width="14" opacity=".55"/>
+  <path d="M470 566 L512 600 L554 566" fill="#c9c3ad"/>
+  <path d="M512 600 L512 700" stroke="#f2efe4" stroke-width="14"/>
+  <path d="M512 700 L400 760 M512 700 L624 760" stroke="#f2efe4" stroke-width="12" stroke-linecap="round"/>
+  <rect x="380" y="756" width="264" height="168" rx="14" fill="#b9874d"/>
+  <path d="M380 812 H644" stroke="#8a5f30" stroke-width="12"/>
+  <path d="M512 756 V924" stroke="#8a5f30" stroke-width="12"/>
+</svg>

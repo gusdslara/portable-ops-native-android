@@ -41,6 +41,7 @@ Window, input and audio output. Copyright (C) 1997-2026 Sam Lantinga. zlib Licen
 
 - Library: `libSDL3.so.0`
 - Source: <https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-3.4.16.tar.gz> (SHA-256 `7322236cd12090c3eb40b9728be4d49c76f66ad17d04369584d4ecad5cf77c68`)
+- Android APKs ship SDL3 3.4.20 as `libSDL3.so`: <https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20.tar.gz> (SHA-256 `f3bb06f55bed9557227a700af2ea62e49497ebdf58037732a731a5fb3ef8581f`)
 
 ### FFmpeg 7.1.5
 

@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Package an Android release of Portable Ops Native: a signed APK for arm64-v8a
+# phones and handhelds, or for armeabi-v7a Wear OS watches (Android 10+, Vulkan 1.1).
+#
+#   scripts/package-android.sh [po] [--target phone|wear] [--jobs N] [--version VERSION] [--skeleton]
+#
+# --target phone (default): arm64-v8a, landscape, for phones and handhelds.
+# --target wear: armeabi-v7a (Wear OS watches run a 32-bit userspace), the
+#   standalone watch manifest in packaging/android/wear. Both share one
+#   application id and must be signed with the same key.
+#
+# The APK carries the port's native code (libmain.so), SDL3, FFmpeg and the
+# recompiled module libraries; it carries no disc data. Players pick their own
+# ISO in the in-app setup. Generate the main and module corpora first
+# (docs/BUILDING.md, "Stage and module code"); --skeleton packs an APK
+# without them, which runs the game under the interpreter only and exists to
+# check the Android build in CI.
+#
+# Needs ANDROID_HOME (SDK with build-tools and a platform), ANDROID_NDK (r27+),
+# CMake, Ninja, Python 3, glslang, a JDK and git. The release key comes from
+# KEYSTORE, KEYSTORE_PASS and KEY_ALIAS, or from the file KEY_ENV that sets
+# them; without one the APK is signed with a throwaway key (build_apk.sh).
+# The key is never in the repository.
+#
+# Output: out/release-android-<edition>/dist/<slug>-<version>-<android-arm64|wearos-armv7>.apk
+# and SHA256SUMS.
+set -euo pipefail
+
+repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
+edition=po
+jobs=2
+version=""
+skeleton=0
+target=phone
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        po) edition=po; shift ;;
+        pop|pop-eu|pop-jp) echo "error: only po is set up for Android so far" >&2; exit 2 ;;
+        --jobs) jobs="${2:?--jobs needs a value}"; shift 2 ;;
+        --version) version="${2:?--version needs a value}"; shift 2 ;;
+        --skeleton) skeleton=1; shift ;;
+        --target) target="${2:?--target needs phone or wear}"; shift 2 ;;
+        -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
+        *) echo "unknown argument $1" >&2; exit 2 ;;
+    esac
+done
+
+: "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
+: "${ANDROID_NDK:?set ANDROID_NDK to the Android NDK}"
+toolchain="$ANDROID_NDK/build/cmake/android.toolchain.cmake"
+[[ -f "$toolchain" ]] || { echo "error: $toolchain not found" >&2; exit 1; }
+
+APP_ID=io.github.gusdslara.portableopsnative
+slug=portable-ops-native
+min_api=29
+platform="android-$min_api"
+SDL3_VERSION=3.4.20
+SDL3_URL="https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz"
+
+if [[ -n "${KEY_ENV:-}" && -z "${KEYSTORE:-}" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source "$KEY_ENV"
+    set +a
+fi
+
+if [[ -z "$version" ]]; then
+    version="$(git -C "$repo_dir" describe --tags --always --dirty)"
+    version="${version#v}"
+fi
+case "$target" in
+    phone) abi=arm64-v8a; label=android-arm64; manifest=""; code_suffix=2 ;;
+    wear) abi=armeabi-v7a; label=wearos-armv7; manifest="$repo_dir/packaging/android/wear/AndroidManifest.xml"; code_suffix=1 ;;
+    *) echo "error: --target must be phone or wear" >&2; exit 2 ;;
+esac
+# Distinct version codes per target, so one id can carry both APKs.
+version_code="$(( $(git -C "$repo_dir" rev-list --count HEAD) * 10 + code_suffix ))"
+suffix=""
+[[ "$skeleton" == 1 ]] && suffix="-skeleton"
+name="$slug-$version-$label$suffix"
+
+work="$repo_dir/out/release-android-$edition"
+build_dir="$work/build-$target$suffix"
+deps="$work/deps"
+dist="$work/dist"
+mkdir -p "$deps" "$dist"
+step() { printf '\n== %s\n' "$*"; }
+
+if [[ "$skeleton" == 0 ]]; then
+    [[ -d "$repo_dir/profiles/$edition/generated" ]] ||
+        { echo "error: no main corpus in profiles/$edition/generated; generate it first" >&2; exit 1; }
+    overlays="$(find "$repo_dir/profiles/$edition/overlays" -name meta.txt 2> /dev/null | wc -l)"
+    [[ "$overlays" -gt 0 ]] || { echo "error: no module corpora in profiles/$edition/overlays" >&2; exit 1; }
+fi
+
+step "SDL3 $SDL3_VERSION for Android"
+sdl_source="$deps/SDL3-$SDL3_VERSION"
+sdl_install="$deps/sdl3-$SDL3_VERSION-$abi"
+stamp="$SDL3_VERSION $abi $platform $ANDROID_NDK"
+if [[ ! -f "$sdl_install/.stamp" || "$(cat "$sdl_install/.stamp")" != "$stamp" ]]; then
+    rm -rf "$sdl_source" "$deps/sdl3-build-$abi" "$sdl_install"
+    [[ -f "$deps/SDL3-$SDL3_VERSION.tar.gz" ]] || curl -fsSL -o "$deps/SDL3-$SDL3_VERSION.tar.gz" "$SDL3_URL"
+    tar -xzf "$deps/SDL3-$SDL3_VERSION.tar.gz" -C "$deps"
+    cmake -S "$sdl_source" -B "$deps/sdl3-build-$abi" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
+        -DANDROID_ABI="$abi" -DANDROID_PLATFORM="$platform" -DCMAKE_BUILD_TYPE=Release \
+        -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF \
+        -DCMAKE_INSTALL_PREFIX="$sdl_install" > "$deps/sdl3-configure.log"
+    cmake --build "$deps/sdl3-build-$abi" -j "$jobs" > "$deps/sdl3-build-$abi.log"
+    cmake --install "$deps/sdl3-build-$abi" > /dev/null
+    echo "$stamp" > "$sdl_install/.stamp"
+fi
+
+step "Native code for $abi ($build_dir)"
+if [[ "$skeleton" == 1 && -d "$repo_dir/profiles/$edition/generated" ]]; then
+    echo "error: --skeleton is for checkouts without generated code (CI)" >&2
+    exit 1
+fi
+cmake -S "$repo_dir" -B "$build_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
+    -DANDROID_ABI="$abi" -DANDROID_PLATFORM="$platform" -DCMAKE_BUILD_TYPE=Release \
+    -DMGS_EDITION="$edition" -DPORTABLEKIT_ANDROID_APP=ON -DPSPRECOMP_BUILD_TESTS=OFF \
+    -DSDL3_DIR="$sdl_install/lib/cmake/SDL3" -DCMAKE_FIND_ROOT_PATH="$sdl_install" \
+    > "$work/configure-$target$suffix.log"
+cmake --build "$build_dir" -j "$jobs"
+
+step "Packing $name.apk"
+apk="$dist/$name.apk"
+rm -f "$apk" "$apk.idsig"
+ABI="$abi" MANIFEST="$manifest" APP_ID="$APP_ID" GAME_RES="$repo_dir/packaging/android/res" GAME_REPO="$repo_dir" \
+    NOTICES="$repo_dir/packaging/THIRD_PARTY_NOTICES.md" \
+    VERSION_NAME="$version" VERSION_CODE="$version_code" ANDROID_NDK="$ANDROID_NDK" \
+    bash "$repo_dir/portablekit/packaging/android/build_apk.sh" \
+    "$build_dir" "$sdl_source" "$sdl_install/lib/libSDL3.so" "$apk"
+rm -f "$apk.idsig"
+
+step "Checking the APK"
+build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+"$build_tools/apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+if unzip -l "$apk" | grep -Ei '\.(iso|cso|elf|pbp|prx|bin)$|EBOOT|DATA\.BIN|PARAM\.SFO|SAVEDATA|_zar'; then
+    echo "error: the APK holds game data" >&2
+    exit 1
+fi
+"$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|^minSdkVersion|^application-label:|^native-code"
+(cd "$dist" && sha256sum ./*.apk | sed 's#  \./#  #' > SHA256SUMS)
+echo
+echo "$apk ($(du -h "$apk" | cut -f1))"

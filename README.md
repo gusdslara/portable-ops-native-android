@@ -4,6 +4,10 @@ Native PC ports of Metal Gear Solid: Portable Ops and Portable Ops+, built by
 static recompilation on [PortableKit](https://github.com/zexk/PortableKit).
 Linux and Windows, Vulkan and SDL3.
 
+**This fork** adds an Android build of Portable Ops (ULUS-10202) for arm64
+phones and handhelds, and for Wear OS watches. See [Android and Wear OS](#android-and-wear-os).
+Upstream: [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native).
+
 Work in progress. Public packages are not available yet.
 [Build from source](docs/BUILDING.md) or check the [release status](docs/RELEASE.md).
 
@@ -90,6 +94,42 @@ MGSPOP_ONLINE_SERVER=127.0.0.1:8080 ./PortableOpsPlusNative
 Server setup: [build notes](docs/BUILDING.md#private-server).
 Protocol: [server/PROTOCOL.md](server/PROTOCOL.md).
 
+## Android and Wear OS
+
+This fork packs Portable Ops (USA, ULUS-10202) as an Android app. The runtime
+changes live on the `android-wear` branch of
+[gusdslara/PortableKit](https://github.com/gusdslara/PortableKit/tree/android-wear),
+the `portablekit` submodule here.
+
+| APK | Devices | Needs |
+| --- | --- | --- |
+| `*-android-arm64.apk` | arm64 phones and handhelds | Android 10+, Vulkan 1.1 |
+| `*-wearos-armv7.apk` | Wear OS watches (32-bit userspace) | Vulkan 1.1, about 500 MB free RAM; tested on a Galaxy Watch7 (Wear OS 6) |
+
+Both APKs use one application id (`io.github.gusdslara.portableopsnative`) and
+one release key. The APKs hold the port's code only, never game data: you need
+your own legally obtained copy of the game as an ISO.
+
+Install:
+
+1. Install the APK (`adb install portable-ops-native-*.apk`, or open it on the
+   phone). On a watch, pair it with `adb pair`/`adb connect` over Wi-Fi first.
+2. Copy your ISO into the app's files folder:
+   ```
+   adb push "Metal Gear Solid - Portable Ops (USA).iso" /sdcard/Android/data/io.github.gusdslara.portableopsnative/files/po.iso
+   ```
+   On a phone you can instead pick the ISO from the setup screen.
+3. Start the app. The first start installs from the ISO, then runs the game.
+
+On round screens the touch controls sit on a ring around the edge and the game
+picture is a 16:9 rectangle inside the circle. Circle confirms and Cross goes
+back, as in the PSP menus.
+
+Building: generate the main and module corpora from your ISO
+([docs/BUILDING.md](docs/BUILDING.md)), then
+`scripts/package-android.sh po --target phone|wear`. CI only checks that the
+Android build compiles (`--skeleton`, no game code). There is no iOS build.
+
 ## Known issues
 
 - Peace Walker features and multiplayer are experimental.
@@ -109,3 +149,17 @@ PO+ EU and JP have source profiles (`pop-eu`, `pop-jp`); both are compile-tested
 Original port code is MIT licensed. See [LICENSE](LICENSE) and
 [third-party notices](packaging/THIRD_PARTY_NOTICES.md). Disc images and generated
 game code are not included. Unofficial project, not affiliated with Konami.
+
+## Credits and disclaimer
+
+Built on the work of [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native)
+and [zexk/PortableKit](https://github.com/zexk/PortableKit) (and the PSPRecomp
+and PortableKit contributors), with SDL3, FFmpeg, Dear ImGui and the other libraries in the
+[third-party notices](packaging/THIRD_PARTY_NOTICES.md).
+
+These builds contain recompiled program code and require your own legally
+obtained copy of the game. They include no disc image, game assets or data
+extracted from one. This project is not affiliated with, endorsed or sponsored
+by Konami Digital Entertainment. Metal Gear, Metal Gear Solid and Portable Ops
+are trademarks of Konami Digital Entertainment; all trademarks belong to their
+respective owners.

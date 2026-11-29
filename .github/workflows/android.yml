@@ -1,0 +1,57 @@
+name: Android build
+# Checks that the Android app (libmain.so, SDL3, FFmpeg, the APK packing) still
+# builds. CI has no game disc, so this APK carries no recompiled game code and
+# runs under the interpreter only: it is a build check, not a player release.
+# Player APKs are built locally from the owner's own disc with
+# scripts/package-android.sh and attached to the GitHub Release by hand.
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk-skeleton:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [phone, wear]
+    env:
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build glslang-tools python3 zip unzip
+      - name: Install the NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: out/release-android-po/deps
+          key: android-deps-${{ matrix.target }}-${{ env.NDK_VERSION }}-sdl3-3.4.20
+      - name: Build and pack the APK
+        run: scripts/package-android.sh po --target ${{ matrix.target }} --skeleton --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-ops-native-${{ matrix.target }}-skeleton
+          path: |
+            out/release-android-po/dist/*.apk
+            out/release-android-po/dist/SHA256SUMS
+          if-no-files-found: error
