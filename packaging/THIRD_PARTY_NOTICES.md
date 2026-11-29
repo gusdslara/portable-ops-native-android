@@ -31,6 +31,14 @@ Read and write the PNG images of HD texture packs. Copyright (c) 2017 Sean Barre
 
 Hashes textures for HD texture packs. Copyright (c) 2012-2021 Yann Collet. BSD 2-Clause License: `xxHash-LICENSE.txt`. <https://github.com/Cyan4973/xxHash>
 
+### ZXing core 3.5.3 (Wear OS APK only)
+
+Draws the QR code of the watch's transfer screen. Copyright ZXing authors.
+Apache License 2.0: <https://www.apache.org/licenses/LICENSE-2.0>.
+
+- Packed into the app's code (`classes.dex`)
+- Source: <https://github.com/zxing/zxing/tree/zxing-3.5.3>; jar <https://repo1.maven.org/maven2/com/google/zxing/core/3.5.3/core-3.5.3.jar> (SHA-256 `8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82`)
+
 ## Shipped as separate libraries
 
 These are dynamically linked shared libraries in `lib/`. They are unmodified builds of the upstream releases below. You may replace them with your own builds of the same or a compatible version.

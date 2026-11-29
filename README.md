@@ -110,20 +110,31 @@ Both APKs use one application id (`io.github.gusdslara.portableopsnative`) and
 one release key. The APKs hold the port's code only, never game data: you need
 your own legally obtained copy of the game as an ISO.
 
-Install:
+Install on a phone:
 
-1. Install the APK (`adb install portable-ops-native-*.apk`, or open it on the
-   phone). On a watch, pair it with `adb pair`/`adb connect` over Wi-Fi first.
-2. Copy your ISO into the app's files folder:
-   ```
-   adb push "Metal Gear Solid - Portable Ops (USA).iso" /sdcard/Android/data/io.github.gusdslara.portableopsnative/files/po.iso
-   ```
-   On a phone you can instead pick the ISO from the setup screen.
-3. Start the app. The first start installs from the ISO, then runs the game.
+1. Install `*-android-arm64.apk`.
+2. Start it and pick your ISO on the setup screen (or `adb push` it to
+   `/sdcard/Android/data/io.github.gusdslara.portableopsnative/files/`).
+   The first start installs from it, then runs the game.
+
+Install on a watch:
+
+1. Install `*-wearos-armv7.apk` (for example `adb install` over Wi-Fi debugging).
+2. Open the app. It shows a QR code: scan it with your phone, or type the
+   address in a browser on any device on the same Wi-Fi, and send the ISO
+   from that page. With no Wi-Fi, tap the screen to start the watch's own
+   network and join it first. The upload keeps going if the watch locks or
+   the screen turns off, and picks up where it stopped if the connection
+   drops; keep the page open until it says done. The ISO is about 1.4 GB:
+   expect 20 to 30 minutes over a watch's Wi-Fi.
+3. The game starts when the ISO is in place (or when you next wake the
+   screen). `adb push` into the folder above works too.
+
+The ISO stays on the device: the game reads it in place.
 
 On round screens the touch controls sit on a ring around the edge and the game
 picture is a 16:9 rectangle inside the circle. Circle confirms and Cross goes
-back, as in the PSP menus.
+back, as in the PSP menus (after the name entry, answer YES with Circle).
 
 Building: generate the main and module corpora from your ISO
 ([docs/BUILDING.md](docs/BUILDING.md)), then
@@ -154,7 +165,7 @@ game code are not included. Unofficial project, not affiliated with Konami.
 
 Built on the work of [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native)
 and [zexk/PortableKit](https://github.com/zexk/PortableKit) (and the PSPRecomp
-and PortableKit contributors), with SDL3, FFmpeg, Dear ImGui and the other libraries in the
+and PortableKit contributors), with SDL3, FFmpeg, Dear ImGui, ZXing (watch QR code) and the other libraries in the
 [third-party notices](packaging/THIRD_PARTY_NOTICES.md).
 
 These builds contain recompiled program code and require your own legally

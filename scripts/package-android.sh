@@ -56,6 +56,10 @@ min_api=29
 platform="android-$min_api"
 SDL3_VERSION=3.4.20
 SDL3_URL="https://github.com/libsdl-org/SDL/releases/download/release-$SDL3_VERSION/SDL3-$SDL3_VERSION.tar.gz"
+# ZXing core draws the QR code of the watch's transfer screen.
+ZXING_VERSION=3.5.3
+ZXING_URL="https://repo1.maven.org/maven2/com/google/zxing/core/$ZXING_VERSION/core-$ZXING_VERSION.jar"
+ZXING_SHA256=8d8064c1636fdaef7189dd9055c7d59950a8940a12f2293956446ec3c109fd82
 
 if [[ -n "${KEY_ENV:-}" && -z "${KEYSTORE:-}" ]]; then
     set -a
@@ -70,7 +74,8 @@ if [[ -z "$version" ]]; then
 fi
 case "$target" in
     phone) abi=arm64-v8a; label=android-arm64; manifest=""; code_suffix=2 ;;
-    wear) abi=armeabi-v7a; label=wearos-armv7; manifest="$repo_dir/packaging/android/wear/AndroidManifest.xml"; code_suffix=1 ;;
+    wear) abi=armeabi-v7a; label=wearos-armv7; manifest="$repo_dir/packaging/android/wear/AndroidManifest.xml"; code_suffix=1
+          extra_java="$repo_dir/packaging/android/wear/java" ;;
     *) echo "error: --target must be phone or wear" >&2; exit 2 ;;
 esac
 # Distinct version codes per target, so one id can carry both APKs.
@@ -110,6 +115,14 @@ if [[ ! -f "$sdl_install/.stamp" || "$(cat "$sdl_install/.stamp")" != "$stamp" ]
     echo "$stamp" > "$sdl_install/.stamp"
 fi
 
+extra_jars=""
+if [[ -n "${extra_java:-}" ]]; then
+    zxing="$deps/zxing-core-$ZXING_VERSION.jar"
+    [[ -f "$zxing" ]] || curl -fsSL -o "$zxing" "$ZXING_URL"
+    echo "$ZXING_SHA256  $zxing" | sha256sum -c --quiet - || { rm -f "$zxing"; echo "error: zxing checksum" >&2; exit 1; }
+    extra_jars="$zxing"
+fi
+
 step "Native code for $abi ($build_dir)"
 if [[ "$skeleton" == 1 && -d "$repo_dir/profiles/$edition/generated" ]]; then
     echo "error: --skeleton is for checkouts without generated code (CI)" >&2
@@ -125,7 +138,7 @@ cmake --build "$build_dir" -j "$jobs"
 step "Packing $name.apk"
 apk="$dist/$name.apk"
 rm -f "$apk" "$apk.idsig"
-ABI="$abi" MANIFEST="$manifest" APP_ID="$APP_ID" GAME_RES="$repo_dir/packaging/android/res" GAME_REPO="$repo_dir" \
+ABI="$abi" MANIFEST="$manifest" EXTRA_JAVA="${extra_java:-}" EXTRA_JARS="$extra_jars" APP_ID="$APP_ID" GAME_RES="$repo_dir/packaging/android/res" GAME_REPO="$repo_dir" \
     NOTICES="$repo_dir/packaging/THIRD_PARTY_NOTICES.md" \
     VERSION_NAME="$version" VERSION_CODE="$version_code" ANDROID_NDK="$ANDROID_NDK" \
     bash "$repo_dir/portablekit/packaging/android/build_apk.sh" \
