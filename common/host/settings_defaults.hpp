@@ -18,14 +18,18 @@ inline void settings_defaults(portablekit::settings::Settings &values) {
     // Turning the phone or the watch turns the camera, as the PSP's own
     // nub cannot; the menu turns it off.
     values.gyro_camera = true;
+    // A drag across the screen's height turns the camera a full turn: a
+    // thumb's short swipe is enough to look round.
+    values.touch_camera_speed = 360.0f;
 #endif
 #if defined(MGS_WEAR)
-    // A watch: a small screen, a small GPU and a battery. The 16:9 picture
-    // inside its circle is about 376x212; draw 70% of that (about 263x148)
-    // and scale it up, with no multisampling or anisotropic filtering, and
-    // the game's 30 frames as they are.
+    // A watch: a small screen, a small GPU and a battery. Draw about 180
+    // lines (320x180 for the 16:9 picture, whatever the face shows of it) and
+    // scale them up, with no multisampling or anisotropic filtering, and the
+    // game's 30 frames as they are.
     values.internal_scale = 1u;
-    values.render_percent = 70u;
+    values.render_percent = 100u;
+    values.max_lines = 180u;
     values.msaa = 1u;
     values.anisotropy = 1u;
     values.detail_distance_percent = 100u;

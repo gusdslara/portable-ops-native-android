@@ -14,6 +14,7 @@
 // game's own analog camera does.
 
 #include "analog_stalk.hpp"
+#include "touch_glyphs.hpp"
 #include "camera/camera_input.hpp"
 #include "guest_wrap.hpp"
 #include "portablekit/hle_extension.hpp"
@@ -236,6 +237,7 @@ inline void player_input(psprecomp::CorpusRuntime &rt, psprecomp::AllegrexContex
     analog_stalk::before(memory, player);
     camera_state.player_input(rt, ctx);
     analog_stalk::after(memory, player);
+    touch_glyphs::update(memory, player);
     const portablekit::settings::Settings &settings = portablekit::settings::current();
     if (settings.analog_camera) feed_camera_stick(static_cast<psprecomp::Runtime &>(rt), ctx, player);
     if (settings.swap_sticks_first_person && first_person_swapped(memory, player)) swap_sticks(memory, player);
