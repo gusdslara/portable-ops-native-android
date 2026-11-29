@@ -73,8 +73,8 @@ if [[ -z "$version" ]]; then
     version="${version#v}"
 fi
 case "$target" in
-    phone) abi=arm64-v8a; label=android-arm64; manifest=""; code_suffix=2 ;;
-    wear) abi=armeabi-v7a; label=wearos-armv7; manifest="$repo_dir/packaging/android/wear/AndroidManifest.xml"; code_suffix=1
+    phone) abi=arm64-v8a; label=android-arm64; manifest=""; code_suffix=2; wear=OFF ;;
+    wear) abi=armeabi-v7a; label=wearos-armv7; manifest="$repo_dir/packaging/android/wear/AndroidManifest.xml"; code_suffix=1; wear=ON
           extra_java="$repo_dir/packaging/android/wear/java" ;;
     *) echo "error: --target must be phone or wear" >&2; exit 2 ;;
 esac
@@ -130,7 +130,7 @@ if [[ "$skeleton" == 1 && -d "$repo_dir/profiles/$edition/generated" ]]; then
 fi
 cmake -S "$repo_dir" -B "$build_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
     -DANDROID_ABI="$abi" -DANDROID_PLATFORM="$platform" -DCMAKE_BUILD_TYPE=Release \
-    -DMGS_EDITION="$edition" -DPORTABLEKIT_ANDROID_APP=ON -DPSPRECOMP_BUILD_TESTS=OFF \
+    -DMGS_EDITION="$edition" -DMGS_WEAR="$wear" -DPORTABLEKIT_ANDROID_APP=ON -DPSPRECOMP_BUILD_TESTS=OFF \
     -DSDL3_DIR="$sdl_install/lib/cmake/SDL3" -DCMAKE_FIND_ROOT_PATH="$sdl_install" \
     > "$work/configure-$target$suffix.log"
 cmake --build "$build_dir" -j "$jobs"

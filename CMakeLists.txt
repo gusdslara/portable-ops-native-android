@@ -14,6 +14,11 @@ set_property(CACHE MGS_EDITION PROPERTY STRINGS po pop pop-eu pop-jp)
 # PO stage was unchanged (docs/BUILDING.md).
 set(PSPRECOMP_OVERLAY_OPT_LEVEL "1" CACHE STRING "Optimization level for generated module units (0, 1, 2, 3 or s)")
 
+# A Wear OS build (scripts/package-android.sh --target wear): settings
+# defaults for a watch (common/host/settings_defaults.hpp).
+# Only the profile reads it, so the module libraries are not rebuilt.
+option(MGS_WEAR "Build for Wear OS watches" OFF)
+
 add_subdirectory(portablekit)
 # PortableKit's own setting stays in its directory; the packagers read the
 # game's compile commands too.
@@ -46,4 +51,9 @@ add_executable(mpo-server server/mpo_server.c)
 set_target_properties(mpo-server PROPERTIES C_STANDARD 99 RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 if(WIN32)
     target_link_libraries(mpo-server PRIVATE ws2_32)
+endif()
+
+if(MGS_WEAR)
+    set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/profiles/${profile}/host/${profile}_profile.cpp"
+                 APPEND PROPERTY COMPILE_DEFINITIONS MGS_WEAR=1)
 endif()
