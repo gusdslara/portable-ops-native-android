@@ -147,12 +147,14 @@ rm -f "$apk.idsig"
 
 step "Checking the APK"
 build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-"$build_tools/apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+"$build_tools/apksigner" verify --print-certs "$apk" > "$work/verify-$target.txt" 2>&1 ||
+    { cat "$work/verify-$target.txt"; echo "error: apksigner verify failed" >&2; exit 1; }
+grep -E "Signer #1 certificate (DN|SHA-256)" "$work/verify-$target.txt" || cat "$work/verify-$target.txt"
 if unzip -l "$apk" | grep -Ei '\.(iso|cso|elf|pbp|prx|bin)$|EBOOT|DATA\.BIN|PARAM\.SFO|SAVEDATA|_zar'; then
     echo "error: the APK holds game data" >&2
     exit 1
 fi
-"$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|^minSdkVersion|^application-label:|^native-code"
+"$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|^minSdkVersion|^application-label:|^native-code" || true
 (cd "$dist" && sha256sum ./*.apk | sed 's#  \./#  #' > SHA256SUMS)
 echo
 echo "$apk ($(du -h "$apk" | cut -f1))"
