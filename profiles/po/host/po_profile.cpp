@@ -148,6 +148,7 @@ const GameProfile &game() {
         .reset_audio_settings = &mgs::sound_levels::reset,
         .game_settings_screen = &mgs::fulton_settings::screen,
         .touch_glyphs = &mgs::touch_glyphs::glyphs,
+        .stick_moves_dpad = &mgs::touch_glyphs::stick_moves_dpad,
         .camera = &mgs::kCameraDriver,
         .view_aspect_frame = &mgs::view_aspect_frame,
         .adjustable_fov = true,

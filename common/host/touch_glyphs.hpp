@@ -11,6 +11,7 @@
 #include "psprecomp/runtime.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <iostream>
 
@@ -31,8 +32,24 @@ constexpr std::uint32_t kRunStrength = 200u;
 // the punch.
 inline std::uint32_t weapon_offset = 0u;
 
+// When the player's input step last ran (steady clock, milliseconds). It
+// runs every frame Snake can be moved; the title and pause menus, briefings
+// and the screens between missions stop it, and they answer only the D-pad.
+inline std::atomic<std::int64_t> played_at{0};
+
+inline std::int64_t now_ms() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+               std::chrono::steady_clock::now().time_since_epoch())
+        .count();
+}
+
+// GameProfile::stick_moves_dpad: the on-screen stick presses the D-pad too
+// once the player's input step has not run for a few frames.
+inline bool stick_moves_dpad() { return now_ms() - played_at.load(std::memory_order_relaxed) > 200; }
+
 inline void update(psprecomp::GuestMemory &memory, std::uint32_t player) {
     if (!memory.contains(player, 0xc00u)) return;
+    played_at.store(now_ms(), std::memory_order_relaxed);
     running.store(memory.load16(player + 0x730u) >= kRunStrength, std::memory_order_relaxed);
     if (weapon_offset != 0u) armed.store(memory.load32(player + weapon_offset) != 0u, std::memory_order_relaxed);
     // <prefix>_TRACE_EQUIP: every word of the player's work that changed
