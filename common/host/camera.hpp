@@ -101,6 +101,20 @@ inline void set_action(psprecomp::Runtime &runtime, const psprecomp::AllegrexCon
     memory.store32(own, memory.load32(own) | bit);
 }
 
+// First-person look takes motion (gyroscope, touch, mouse) as an angle, not
+// as a stick: added straight to the view's own angles (look_component), so
+// the view turns as far as the device or the finger did, at once, with none
+// of the stick's acceleration and nothing to mix up with the movement stick
+// when the sticks swap. Degrees waiting for the next look update.
+inline float look_degrees[2] = {0.0f, 0.0f};  // yaw (right +), pitch (down +)
+inline std::uint32_t look_player = 0u;
+
+// Whether this player's view is first person: the look component reads the
+// sticks then (player_input).
+[[nodiscard]] inline bool first_person_look(psprecomp::GuestMemory &memory, std::uint32_t player) {
+    return action(memory, player, 0xbau) || action(memory, player, 7u);
+}
+
 inline void feed_camera_stick(psprecomp::Runtime &runtime, const psprecomp::AllegrexContext &ctx, std::uint32_t player) {
     auto &memory = runtime.memory();
     using portablekit::camera::Source;
@@ -108,12 +122,27 @@ inline void feed_camera_stick(psprecomp::Runtime &runtime, const psprecomp::Alle
     const portablekit::camera::Turn mouse = portablekit::camera::take(Source::Mouse);
     const portablekit::camera::Turn touch = portablekit::camera::take(Source::Touch);
     const portablekit::camera::Turn gyro = portablekit::camera::take(Source::Gyro);
+    if (first_person_look(runtime.memory(), player)) {
+        look_player = player;
+        look_degrees[0] += mouse.yaw_degrees + touch.yaw_degrees + gyro.yaw_degrees;
+        look_degrees[1] += mouse.pitch_degrees + touch.pitch_degrees + gyro.pitch_degrees;
+        if (stick.yaw == 0.0f && stick.pitch == 0.0f) return;
+    }
+    // In third person the orbit carries its own momentum on top of what it
+    // is given, so the gyroscope turns it half as far as the device turned
+    // (one to one read as too fast in play, on a Galaxy S23).
+    constexpr float kOrbitGyro = 0.5f;
+    const bool look = look_player == player && first_person_look(runtime.memory(), player);
+    const float gyro_yaw = look ? 0.0f : gyro.yaw_degrees * kOrbitGyro;
+    const float gyro_pitch = look ? 0.0f : gyro.pitch_degrees * kOrbitGyro;
+    const float mouse_yaw = look ? 0.0f : mouse.yaw_degrees + touch.yaw_degrees;
+    const float mouse_pitch = look ? 0.0f : mouse.pitch_degrees + touch.pitch_degrees;
     // What the camera could not take last frame (it turns at most 126 a frame)
     // comes first, so a quick swipe turns it as far, only over more frames.
     static float carried_yaw = 0.0f;
     static float carried_pitch = 0.0f;
-    const float motion_yaw = carried_yaw + (mouse.yaw_degrees + touch.yaw_degrees + gyro.yaw_degrees) * kInputPerDegree;
-    const float motion_pitch = carried_pitch + (mouse.pitch_degrees + touch.pitch_degrees + gyro.pitch_degrees) * kInputPerDegree;
+    const float motion_yaw = carried_yaw + (mouse_yaw + gyro_yaw) * kInputPerDegree;
+    const float motion_pitch = carried_pitch + (mouse_pitch + gyro_pitch) * kInputPerDegree;
     carried_yaw = 0.0f;
     carried_pitch = 0.0f;
     if (stick.yaw == 0.0f && stick.pitch == 0.0f && motion_yaw == 0.0f && motion_pitch == 0.0f) return;
@@ -267,6 +296,10 @@ inline void player_input(psprecomp::CorpusRuntime &rt, psprecomp::AllegrexContex
 // stick's strength is 0xC9 or more, a step from about 90 a frame to 1000; the
 // strength is raised for the length of the call, so the turn grows with the
 // push all the way instead.
+// Which way the view's angles grow against the motion's (yaw right +,
+// pitch down +), checked in game with a drag.
+inline constexpr float kLookSign[2] = {1.0f, 1.0f};
+
 struct LookState {
     GuestWrap component;
     std::uint32_t step = 0u;  // the engine's frame step
@@ -285,6 +318,18 @@ inline void look_component(psprecomp::CorpusRuntime &rt, psprecomp::AllegrexCont
         return;
     }
     const auto turn = [&](std::uint32_t at) { return static_cast<int>(static_cast<std::int16_t>(memory.load16(work + at))); };
+    if (player == look_player && (look_degrees[0] != 0.0f || look_degrees[1] != 0.0f)) {
+        // The view's angles, 65536 a turn: yaw at +0x72, pitch at +0x70
+        // (the pairs the stick turns through: x +0x8E/+0x8A, y +0x8C/+0x88).
+        constexpr float kUnitsPerDegree = 65536.0f / 360.0f;
+        const auto add = [&](std::uint32_t at, float degrees) {
+            const int units = static_cast<int>(std::lround(degrees * kUnitsPerDegree));
+            memory.store16(work + at, static_cast<std::uint16_t>(turn(at) + units));
+        };
+        add(0x72u, -look_degrees[0] * kLookSign[0]);
+        add(0x70u, look_degrees[1] * kLookSign[1]);
+        look_degrees[0] = look_degrees[1] = 0.0f;
+    }
     static const bool trace = portablekit::hle_extension::env("TRACE_AIM") != nullptr;
     if (trace && (turn(0x8cu) || turn(0x8eu) || turn(0x88u) || turn(0x8au)))
         std::cout << "[look] rate " << turn(0x8eu) << ' ' << turn(0x8cu) << " accel " << turn(0x8au) << ' '
