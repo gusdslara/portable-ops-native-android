@@ -154,6 +154,11 @@ Building: generate the main and module corpora from your ISO
 `scripts/package-android.sh po --target phone|wear`. CI only checks that the
 Android build compiles (`--skeleton`, no game code). There is no iOS build.
 
+Updates: the APKs carry gl-updater (`packaging/android/gl-updater`), which
+installs new builds from apps.gustavolara.pro. Publish a signed release with
+`../apps-hub/publish.py android portable-ops <apk>` (phone) and
+`... --channel wearos <apk>` (watch).
+
 ## Known issues
 
 - Peace Walker features and multiplayer are experimental.

@@ -138,7 +138,15 @@ cmake --build "$build_dir" -j "$jobs"
 step "Packing $name.apk"
 apk="$dist/$name.apk"
 rm -f "$apk" "$apk.idsig"
-ABI="$abi" MANIFEST="$manifest" EXTRA_JAVA="${extra_java:-}" EXTRA_JARS="$extra_jars" APP_ID="$APP_ID" GAME_RES="$repo_dir/packaging/android/res" GAME_REPO="$repo_dir" \
+# gl-updater (packaging/android/gl-updater, from apps-hub/tools/sync-android.sh): automatic updates
+# and notices from apps.gustavolara.pro. Its manifest is laid over the app's here (no Gradle merger),
+# and its Java is compiled with the app's. Published with ../apps-hub/publish.py android portable-ops.
+updater="$repo_dir/packaging/android/gl-updater"
+merged_manifest="$work/AndroidManifest-$target.xml"
+python3 "$repo_dir/scripts/android-updater-manifest.py" \
+    "${manifest:-$repo_dir/portablekit/packaging/android/AndroidManifest.xml}" \
+    "$updater/src/main/AndroidManifest.xml" "$APP_ID" portable-ops "$merged_manifest"
+ABI="$abi" MANIFEST="$merged_manifest" EXTRA_JAVA="$updater/src/main/java ${extra_java:-}" EXTRA_JARS="$extra_jars" APP_ID="$APP_ID" GAME_RES="$repo_dir/packaging/android/res" GAME_REPO="$repo_dir" \
     NOTICES="$repo_dir/packaging/THIRD_PARTY_NOTICES.md" \
     VERSION_NAME="$version" VERSION_CODE="$version_code" ANDROID_NDK="$ANDROID_NDK" \
     bash "$repo_dir/portablekit/packaging/android/build_apk.sh" \
