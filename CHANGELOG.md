@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (2026-12-01, Android and Wear OS)
+
+### Bring your own game
+
+- The APKs no longer contain any game code. The first start translates your
+  ISO's code to C and compiles it on your device with TinyCC (about 40 s on
+  a Galaxy A23); each level does the same the first time it loads, in a second
+  or two. The result is sealed with checksums and kept in the app's storage;
+  the translated source is deleted.
+- APKs shrink from about 140 MB to about 5 MB.
+- `scripts/check-no-game-data.sh` refuses any package that holds a disc image,
+  disc files or recompiled game code.
+- Release 0.1.0-android.1, which bundled recompiled code, is withdrawn.
+
 ## 0.1.0-rc2 (2026-11-13, prerelease)
 
 ### New
