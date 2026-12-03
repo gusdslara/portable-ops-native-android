@@ -5,10 +5,11 @@ static recompilation on [PortableKit](https://github.com/zexk/PortableKit).
 Linux and Windows, Vulkan and SDL3.
 
 **This fork** adds an Android build of Portable Ops (ULUS-10202) for arm64
-phones and handhelds, and for Wear OS watches. See [Android and Wear OS](#android-and-wear-os).
+phones and handhelds, and for Wear OS watches. Bring your own game: the app
+compiles your ISO on your device. See [Android and Wear OS](#android-and-wear-os).
 Upstream: [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native).
 
-Work in progress. Public packages are not available yet.
+Desktop packages are not available yet; Android and Wear OS packages are in the [releases](https://github.com/gusdslara/portable-ops-native-android/releases).
 [Build from source](docs/BUILDING.md) or check the [release status](docs/RELEASE.md).
 
 ## Features
@@ -96,68 +97,65 @@ Protocol: [server/PROTOCOL.md](server/PROTOCOL.md).
 
 ## Android and Wear OS
 
-This fork packs Portable Ops (USA, ULUS-10202) as an Android app. The runtime
-changes live on the `android-wear` branch of
-[gusdslara/PortableKit](https://github.com/gusdslara/PortableKit/tree/android-wear),
-the `portablekit` submodule here.
+This fork packs Portable Ops (USA, ULUS-10202) as an Android app for phones
+and Wear OS watches. **Bring your own game:** the APKs contain the port's own
+code only, never the game. You need your own legally obtained copy of the
+game as an ISO; the app turns it into native code on your device the first
+time it starts.
 
 | APK | Devices | Needs |
 | --- | --- | --- |
 | `*-android-arm64.apk` | arm64 phones and handhelds | Android 10+, Vulkan 1.1 |
 | `*-wearos-armv7.apk` | Wear OS watches (32-bit userspace) | Vulkan 1.1, about 500 MB free RAM; tested on a Galaxy Watch7 (Wear OS 6) |
 
-Both APKs use one application id (`io.github.gusdslara.portableopsnative`) and
-one release key. The APKs hold the port's code only, never game data: you need
-your own legally obtained copy of the game as an ISO.
+### Play on a phone
 
-Install on a phone:
+1. Install `*-android-arm64.apk` from the
+   [releases](https://github.com/gusdslara/portable-ops-native-android/releases).
+2. Open it and pick your `.iso` on the setup screen.
+3. The first start prepares the game for your phone: a "Preparing the game"
+   screen translates and compiles it (about 40 seconds on a Galaxy A23). Each
+   level does the same, in a second or two, the first time you reach it.
+4. Play. Later starts go straight to the game.
 
-1. Install `*-android-arm64.apk`.
-2. Start it and pick your ISO on the setup screen (or `adb push` it to
-   `/sdcard/Android/data/io.github.gusdslara.portableopsnative/files/`).
-   The first start installs from it, then runs the game.
+### Play on a Wear OS watch
 
-Install on a watch:
+1. Install `*-wearos-armv7.apk` on the watch (for example with `adb install`
+   over Wi-Fi debugging).
+2. Open the app. It shows a QR code and an address.
+3. **Send the ISO to the watch:** scan the QR code with your phone, or type the
+   address in a browser on any device on the same Wi-Fi, and send the ISO from
+   that page. With no Wi-Fi around, tap the screen: the watch starts its own
+   network; join it from the phone, then open the address. The ISO is about
+   1.4 GB, so expect 20 to 30 minutes over a watch's Wi-Fi. The transfer keeps
+   going with the screen off and resumes if the connection drops; keep the
+   page open until it says done. (`adb push` of the ISO into
+   `/sdcard/Android/data/io.github.gusdslara.portableopsnative/files/` works
+   too.)
+4. The game prepares itself as on a phone (longer on a watch) and starts.
 
-1. Install `*-wearos-armv7.apk` (for example `adb install` over Wi-Fi debugging).
-2. Open the app. It shows a QR code: scan it with your phone, or type the
-   address in a browser on any device on the same Wi-Fi, and send the ISO
-   from that page. With no Wi-Fi, tap the screen to start the watch's own
-   network and join it first. The upload keeps going if the watch locks or
-   the screen turns off, and picks up where it stopped if the connection
-   drops; keep the page open until it says done. The ISO is about 1.4 GB:
-   expect 20 to 30 minutes over a watch's Wi-Fi.
-3. The game starts when the ISO is in place (or when you next wake the
-   screen). `adb push` into the folder above works too.
+### What stays on your device
 
-The ISO stays on the device: the game reads it in place.
+The ISO stays where you put it: the game reads it in place. What the app makes
+from it, the translated and compiled game, is kept in the app's own storage,
+sealed with checksums of your game and of the compiler, and is never uploaded
+anywhere. The translated source is deleted as soon as it is compiled.
+Uninstalling the app removes it all.
 
-Touch controls: the left half of the screen is a floating stick, wherever
-your thumb lands, and a drag on the free right half turns the camera. On a
-phone the face buttons sit on an arc around the bottom-right corner, L and R
-at the top corners. On round screens the controls sit on a ring around the
-edge and the game picture is a 16:9 rectangle inside the circle. Circle
-confirms and Cross goes back, as in the PSP menus (after the name entry,
-answer YES with Circle).
+On round screens the touch controls sit on a ring around the edge and the game
+picture is a 16:9 rectangle inside the circle. Circle confirms and Cross goes
+back, as in the PSP menus (after the name entry, answer YES with Circle).
 
-Gyro camera: turning the phone or the watch turns the camera, and tipping it
-looks up or down. It is on by default. Menu → Controls → Gyro camera has the
-switch, the sensitivity and the inverts.
+### How it works
 
-Performance: phones draw at twice the PSP's resolution at 60 frames a
-second. Watches draw 70% of their screen's picture (Menu → Video → Render
-scale) at the game's own 30 frames. Settings you already saved stay as they
-are; Menu → Video → Restore video defaults picks up the new defaults.
-
-Building: generate the main and module corpora from your ISO
-([docs/BUILDING.md](docs/BUILDING.md)), then
-`scripts/package-android.sh po --target phone|wear`. CI only checks that the
-Android build compiles (`--skeleton`, no game code). There is no iOS build.
-
-Updates: the APKs carry gl-updater (`packaging/android/gl-updater`), which
-installs new builds from apps.gustavolara.pro. Publish a signed release with
-`../apps-hub/publish.py android portable-ops <apk>` (phone) and
-`... --channel wearos <apk>` (watch).
+[PortableKit](https://github.com/gusdslara/PortableKit/tree/byo-c-emitter)
+recompiles the game's MIPS code to C (`psp_recomp --lang c`) inside the app and
+compiles it with [TinyCC](https://repo.or.cz/tinycc.git), shipped as the
+separate, replaceable LGPL library `libtcc.so`; see
+[docs/C_CORPUS.md](https://github.com/gusdslara/PortableKit/blob/byo-c-emitter/docs/C_CORPUS.md).
+Building the APKs: `scripts/package-android.sh po --target phone|wear`, from a
+checkout without any generated code; `scripts/check-no-game-data.sh` refuses
+a package that holds anything of the game. There is no iOS build.
 
 ## Known issues
 
@@ -186,9 +184,9 @@ and [zexk/PortableKit](https://github.com/zexk/PortableKit) (and the PSPRecomp
 and PortableKit contributors), with SDL3, FFmpeg, Dear ImGui, ZXing (watch QR code) and the other libraries in the
 [third-party notices](packaging/THIRD_PARTY_NOTICES.md).
 
-These builds contain recompiled program code and require your own legally
-obtained copy of the game. They include no disc image, game assets or data
-extracted from one. This project is not affiliated with, endorsed or sponsored
+The Android builds contain no game code: they translate and compile your own
+legally obtained copy of the game on your device. No build includes a disc
+image, game assets or data extracted from one. This project is not affiliated with, endorsed or sponsored
 by Konami Digital Entertainment. Metal Gear, Metal Gear Solid and Portable Ops
 are trademarks of Konami Digital Entertainment; all trademarks belong to their
 respective owners.

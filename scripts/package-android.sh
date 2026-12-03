@@ -9,12 +9,11 @@
 #   standalone watch manifest in packaging/android/wear. Both share one
 #   application id and must be signed with the same key.
 #
-# The APK carries the port's native code (libmain.so), SDL3, FFmpeg and the
-# recompiled module libraries; it carries no disc data. Players pick their own
-# ISO in the in-app setup. Generate the main and module corpora first
-# (docs/BUILDING.md, "Stage and module code"); --skeleton packs an APK
-# without them, which runs the game under the interpreter only and exists to
-# check the Android build in CI.
+# The APK carries the port's native code (libmain.so), SDL3, FFmpeg and TinyCC
+# (libtcc.so); no game code and no disc data. Players pick their own ISO in
+# the in-app setup; the first start translates the game and compiles it on the
+# device into a sealed cache (portablekit/docs/C_CORPUS.md). --skeleton only
+# changes the file name (CI build checks).
 #
 # Needs ANDROID_HOME (SDK with build-tools and a platform), ANDROID_NDK (r27+),
 # CMake, Ninja, Python 3, glslang, a JDK and git. The release key comes from
@@ -91,12 +90,15 @@ dist="$work/dist"
 mkdir -p "$deps" "$dist"
 step() { printf '\n== %s\n' "$*"; }
 
-if [[ "$skeleton" == 0 ]]; then
-    [[ -d "$repo_dir/profiles/$edition/generated" ]] ||
-        { echo "error: no main corpus in profiles/$edition/generated; generate it first" >&2; exit 1; }
-    overlays="$(find "$repo_dir/profiles/$edition/overlays" -name meta.txt 2> /dev/null | wc -l)"
-    [[ "$overlays" -gt 0 ]] || { echo "error: no module corpora in profiles/$edition/overlays" >&2; exit 1; }
-fi
+# Bring your own ROM: a package never carries recompiled game code. The app
+# translates the player's game and compiles it with TinyCC on the device
+# (PORTABLEKIT_C_CORPUS), so a checkout with a corpus is refused.
+for corpus in generated overlays units; do
+    if [[ -n "$(ls -A "$repo_dir/profiles/$edition/$corpus" 2> /dev/null)" ]]; then
+        echo "error: profiles/$edition/$corpus holds recompiled game code; package from a checkout without it" >&2
+        exit 1
+    fi
+done
 
 step "SDL3 $SDL3_VERSION for Android"
 sdl_source="$deps/SDL3-$SDL3_VERSION"
@@ -124,13 +126,10 @@ if [[ -n "${extra_java:-}" ]]; then
 fi
 
 step "Native code for $abi ($build_dir)"
-if [[ "$skeleton" == 1 && -d "$repo_dir/profiles/$edition/generated" ]]; then
-    echo "error: --skeleton is for checkouts without generated code (CI)" >&2
-    exit 1
-fi
 cmake -S "$repo_dir" -B "$build_dir" -G Ninja -DCMAKE_TOOLCHAIN_FILE="$toolchain" \
     -DANDROID_ABI="$abi" -DANDROID_PLATFORM="$platform" -DCMAKE_BUILD_TYPE=Release \
     -DMGS_EDITION="$edition" -DMGS_WEAR="$wear" -DPORTABLEKIT_ANDROID_APP=ON -DPSPRECOMP_BUILD_TESTS=OFF \
+    -DPORTABLEKIT_C_CORPUS=ON -DPORTABLEKIT_C_CORPUS_COMPACT="$wear" \
     -DSDL3_DIR="$sdl_install/lib/cmake/SDL3" -DCMAKE_FIND_ROOT_PATH="$sdl_install" \
     > "$work/configure-$target$suffix.log"
 cmake --build "$build_dir" -j "$jobs"
@@ -158,10 +157,7 @@ build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 "$build_tools/apksigner" verify --print-certs "$apk" > "$work/verify-$target.txt" 2>&1 ||
     { cat "$work/verify-$target.txt"; echo "error: apksigner verify failed" >&2; exit 1; }
 grep -E "Signer #1 certificate (DN|SHA-256)" "$work/verify-$target.txt" || cat "$work/verify-$target.txt"
-if unzip -l "$apk" | grep -Ei '\.(iso|cso|elf|pbp|prx|bin)$|EBOOT|DATA\.BIN|PARAM\.SFO|SAVEDATA|_zar'; then
-    echo "error: the APK holds game data" >&2
-    exit 1
-fi
+"$repo_dir/scripts/check-no-game-data.sh" "$apk" || { echo "error: the APK holds game data or code" >&2; exit 1; }
 "$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|^minSdkVersion|^application-label:|^native-code" || true
 (cd "$dist" && sha256sum ./*.apk | sed 's#  \./#  #' > SHA256SUMS)
 echo
