@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 (2026-12-03, Android and Wear OS)
+
+- Updates ask first: when a newer version is on apps.gustavolara.pro, opening
+  the app shows "Update / Not now". Update downloads it with a progress bar,
+  checks it and installs it over the current one, with no uninstall: your ISO,
+  the prepared game and your saves are kept. Not now waits 24 hours for that
+  version. The background check only shows a notification and never downloads
+  without your yes.
+
 ## 0.2.0 (2026-12-01, Android and Wear OS)
 
 ### Bring your own game
