@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 (2026-12-17, Android and Wear OS)
+
+- New updater: the first time an update arrives, it explains how to allow the
+  installation. It installs over 0.2.1; your ISO and your saves are kept.
+- Builds use the PortableKit commit that carries TinyCC again. Packaging now
+  refuses a checkout, or an APK, without it.
+
 ## 0.2.1 (2026-12-03, Android and Wear OS)
 
 - Updates ask first: when a newer version is on apps.gustavolara.pro, opening

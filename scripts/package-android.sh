@@ -100,6 +100,13 @@ for corpus in generated overlays units; do
     fi
 done
 
+# Without the C corpus and TinyCC the app builds but can never prepare the
+# player's game, so a submodule at a commit that predates them is refused.
+[[ -f "$repo_dir/portablekit/third_party/tinycc/tinycc.cmake" ]] || {
+    echo "error: portablekit has no TinyCC (wrong submodule commit); run: git submodule update --init" >&2
+    exit 1
+}
+
 step "SDL3 $SDL3_VERSION for Android"
 sdl_source="$deps/SDL3-$SDL3_VERSION"
 sdl_install="$deps/sdl3-$SDL3_VERSION-$abi"
@@ -157,6 +164,7 @@ build_tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
 "$build_tools/apksigner" verify --print-certs "$apk" > "$work/verify-$target.txt" 2>&1 ||
     { cat "$work/verify-$target.txt"; echo "error: apksigner verify failed" >&2; exit 1; }
 grep -E "Signer #1 certificate (DN|SHA-256)" "$work/verify-$target.txt" || cat "$work/verify-$target.txt"
+unzip -l "$apk" "lib/$abi/libtcc.so" > /dev/null || { echo "error: the APK has no libtcc.so" >&2; exit 1; }
 "$repo_dir/scripts/check-no-game-data.sh" "$apk" || { echo "error: the APK holds game data or code" >&2; exit 1; }
 "$build_tools/aapt2" dump badging "$apk" | grep -E "^package:|^minSdkVersion|^application-label:|^native-code" || true
 (cd "$dist" && sha256sum ./*.apk | sed 's#  \./#  #' > SHA256SUMS)

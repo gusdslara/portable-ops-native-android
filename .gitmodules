@@ -1,4 +1,4 @@
 [submodule "portablekit"]
 	path = portablekit
 	url = https://github.com/gusdslara/PortableKit
-	branch = android-wear
+	branch = byo-c-emitter
