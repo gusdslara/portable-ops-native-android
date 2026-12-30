@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 (2026-12-30, Android and Wear OS)
+
+- Both apps now run on 64-bit and 32-bit systems: each APK carries arm64-v8a
+  and armeabi-v7a. The phone app was arm64 only, the watch app 32-bit only.
+- `./build-with-rom.sh` builds your own copy on a computer, from your ISO, with
+  the game's code already compiled, for devices where preparing it is slow. The
+  app runs that code only with the disc it was made from; with anything else it
+  prepares the game on the device as before.
+- `scripts/check-no-game-data.sh` could miss recompiled code in a large library;
+  fixed. It also refuses the personal builds.
+- The APKs include TinyCC's licence text, which was missing.
+- The prepared game, your ISO and your saves are kept.
+
 ## 0.2.2 (2026-12-17, Android and Wear OS)
 
 - New updater: the first time an update arrives, it explains how to allow the

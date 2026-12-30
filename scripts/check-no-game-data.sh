@@ -21,11 +21,16 @@ for package in "$@"; do
     while IFS= read -r file; do problems+=("disc data: ${file#"$work"/}"); done < <(
         find "$work" -type f \( -iname '*.iso' -o -iname '*.cso' -o -iname '*.pbp' -o -iname '*.prx' -o -iname 'EBOOT.*' \
             -o -iname 'PARAM.SFO' -o -iname 'DATA.BIN' -o -iname '_zar' -o -iname '*.elf' \))
+    # The owner's own build (./build-with-rom.sh), whatever else it holds.
+    while IFS= read -r file; do problems+=("personal build: ${file#"$work"/}"); done < <(
+        find "$work" -type f -name 'PERSONAL_BUILD.txt')
     # Recompiled code: corpus libraries, or a library with generated functions.
     while IFS= read -r file; do problems+=("recompiled module library: ${file#"$work"/}"); done < <(
         find "$work" -type f -name 'libovl*.so')
     while IFS= read -r file; do
-        if strings -n 12 "$file" | grep -qE 'recomp_unit_[0-9]{4}|register_recomp_unit_|_mgp_stage_[0-9A-F]{16}_registry'; then
+        # grep reads to the end: with -q it stops at the first match, strings
+        # dies on the closed pipe and pipefail turns the match into a miss.
+        if [[ "$(strings -n 12 "$file" | grep -cE 'recomp_unit_[0-9]{4}|register_recomp_unit_|_mgp_stage_[0-9A-F]{16}_registry' || true)" != 0 ]]; then
             problems+=("recompiled game code in ${file#"$work"/}")
         fi
     done < <(find "$work" -type f \( -name '*.so' -o -name '*.dll' -o -name '*.exe' -o -perm -u+x \))

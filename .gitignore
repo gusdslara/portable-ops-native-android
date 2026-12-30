@@ -4,6 +4,8 @@ build/
 game/
 *.iso
 out/
+# The owner's own APKs (./build-with-rom.sh).
+personal/
 profiles/*/game/
 profiles/*/generated/
 profiles/*/overlays/

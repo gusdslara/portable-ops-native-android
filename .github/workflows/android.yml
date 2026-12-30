@@ -46,6 +46,8 @@ jobs:
         with:
           path: out/release-android-po/deps
           key: android-deps-${{ matrix.target }}-${{ env.NDK_VERSION }}-sdl3-3.4.20
+      - name: Checks of build-with-rom.sh
+        run: python3 scripts/test-build-with-rom.py
       - name: Build and pack the APK
         run: scripts/package-android.sh po --target ${{ matrix.target }} --skeleton --jobs 4
       - uses: actions/upload-artifact@v4

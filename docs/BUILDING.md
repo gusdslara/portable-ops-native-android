@@ -117,6 +117,18 @@ During development, build named executable and module targets. Host changes
 do not require rebuilding module libraries. Keep whole-corpus builds and
 coverage sweeps for release candidates.
 
+## Android with your own game compiled in
+
+`./build-with-rom.sh` (see the README) runs the steps above for PO against the
+NDK: `scripts/find_rom.py` identifies the ISO and takes the executable from its
+`BOOT.BIN`, `stage-images.py` and `add-modules.py` generate the stages, and
+`scripts/package-android.sh po --personal` links it all with
+`PORTABLEKIT_EMBED_CORPUS`. The main corpus compiles at `-O2`, the stages at
+`-O1` (`--module-opt`). The modules that are not stages (sound, file system,
+compression) cannot be taken from the disc this way, so the device still
+prepares those few on first use, unless their dumps were added to
+`profiles/po/overlays/` before.
+
 ## Packages
 
 Generate the main and module corpora before packaging. Players receive compiled

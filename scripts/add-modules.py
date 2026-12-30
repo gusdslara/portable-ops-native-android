@@ -11,9 +11,10 @@ profiles/<edition>/overlays/ is wrapped in an ELF, recompiled at its base with
 psp_recomp, and given the meta.txt (size = code_size = the dump's size, hash =
 its FNV-1a) the build turns into a library the host installs when that code
 runs again. Then its units are pooled (pool_units); without DUMP_DIR only that
-runs. Then rebuild: cmake -S . -B out/<edition> && cmake --build out/<edition>.
+runs. PSP_RECOMP names a psp_recomp built elsewhere. Then rebuild: cmake -S . -B out/<edition> && cmake --build out/<edition>.
 """
 import hashlib
+import os
 import pathlib
 import re
 import subprocess
@@ -35,7 +36,7 @@ def fnv1a64(data):
 
 def main():
     edition, dumps = sys.argv[1], (sys.argv[2:] or [None])[0]
-    recomp = ROOT / 'out' / edition / 'portablekit' / 'psp_recomp'
+    recomp = os.environ.get('PSP_RECOMP') or ROOT / 'out' / edition / 'portablekit' / 'psp_recomp'
     wrap = ROOT / 'portablekit' / 'tools' / 'wrap_overlay.py'
     overlays = ROOT / 'profiles' / edition / 'overlays'
     for dump in sorted(pathlib.Path(dumps).glob('mod*.bin')) if dumps else []:

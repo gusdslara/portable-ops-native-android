@@ -4,8 +4,8 @@ Native PC ports of Metal Gear Solid: Portable Ops and Portable Ops+, built by
 static recompilation on [PortableKit](https://github.com/zexk/PortableKit).
 Linux and Windows, Vulkan and SDL3.
 
-**This fork** adds an Android build of Portable Ops (ULUS-10202) for arm64
-phones and handhelds, and for Wear OS watches. Bring your own game: the app
+**This fork** adds an Android build of Portable Ops (ULUS-10202) for phones
+and handhelds, and for Wear OS watches, 64-bit and 32-bit. Bring your own game: the app
 compiles your ISO on your device. See [Android and Wear OS](#android-and-wear-os).
 Upstream: [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native).
 
@@ -105,12 +105,12 @@ time it starts.
 
 | APK | Devices | Needs |
 | --- | --- | --- |
-| `*-android-arm64.apk` | arm64 phones and handhelds | Android 10+, Vulkan 1.1 |
-| `*-wearos-armv7.apk` | Wear OS watches (32-bit userspace) | Vulkan 1.1, about 500 MB free RAM; tested on a Galaxy Watch7 (Wear OS 6) |
+| `*-android.apk` | phones and handhelds, arm64-v8a and armeabi-v7a | Android 10+, Vulkan 1.1 |
+| `*-wearos.apk` | Wear OS watches, armeabi-v7a (most) and arm64-v8a | Vulkan 1.1, about 500 MB free RAM; tested on a Galaxy Watch7 (Wear OS 6) |
 
 ### Play on a phone
 
-1. Install `*-android-arm64.apk` from the
+1. Install `*-android.apk` from the
    [releases](https://github.com/gusdslara/portable-ops-native-android/releases).
 2. Open it and pick your `.iso` on the setup screen.
 3. The first start prepares the game for your phone: a "Preparing the game"
@@ -120,7 +120,7 @@ time it starts.
 
 ### Play on a Wear OS watch
 
-1. Install `*-wearos-armv7.apk` on the watch (for example with `adb install`
+1. Install `*-wearos.apk` on the watch (for example with `adb install`
    over Wi-Fi debugging).
 2. Open the app. It shows a QR code and an address.
 3. **Send the ISO to the watch:** scan the QR code with your phone, or type the
@@ -156,6 +156,38 @@ separate, replaceable LGPL library `libtcc.so`; see
 Building the APKs: `scripts/package-android.sh po --target phone|wear`, from a
 checkout without any generated code; `scripts/check-no-game-data.sh` refuses
 a package that holds anything of the game. There is no iOS build.
+
+The interpreter is only a safety net: it runs each level's few start-up
+instructions, and, on a watch or a 32-bit phone, the odd stretch the
+translator could not reach by analysis
+([details](https://github.com/gusdslara/PortableKit/blob/byo-c-emitter/docs/C_CORPUS.md#what-still-runs-in-the-interpreter)).
+
+### Build with your own ROM on a computer
+
+On a slow device you can let a computer do the preparation. The app you build
+carries your game's code already compiled, so the first start and each level
+skip it. Use it when "Preparing the game" is too slow or runs out of memory;
+otherwise the released APK is simpler.
+
+1. Clone with submodules:
+   `git clone --recursive https://github.com/gusdslara/portable-ops-native-android.git`
+2. Put your `.iso` (USA, ULUS-10202) in the repository folder.
+3. Run `./build-with-rom.sh --target watch --abi armeabi-v7a` (or
+   `--target phone --abi arm64-v8a`). The APK lands in `personal/`; install it
+   with `adb install`, or add `--install <adb serial>`, and give the app your
+   ISO as usual: the APK does not contain the disc.
+
+It needs Linux with git, Python 3, a C++20 compiler, make, curl, zip, glslang
+and a JDK 17+, plus the Android SDK with `ndk;28.2.13676358`,
+`cmake;3.22.1`, `build-tools;35.0.0` and `platforms;android-35`; the script lists
+what is missing. The stages are thousands of large source files: count on hours
+per ABI, a few GB of disk and a large APK. An interrupted build resumes.
+`./build-with-rom.sh --help` has the other options.
+
+The APK holds code from your disc. It is for your own use: never publish it.
+It does not update itself. Without `--signing` it is signed with your
+computer's debug key, so uninstall the released app first (this deletes its
+saves).
 
 ## Known issues
 
