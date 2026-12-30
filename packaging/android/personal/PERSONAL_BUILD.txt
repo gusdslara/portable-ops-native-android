@@ -1,0 +1,2 @@
+Contains code recompiled from the player's own disc by ./build-with-rom.sh.
+For the owner of that disc only: do not distribute this APK.
