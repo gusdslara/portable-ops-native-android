@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4 (2026-12-31, Android and Wear OS)
+
+- New update window, the same on the phone and the watch. The guide to allow
+  installs only shows up while the permission is missing, and it now also
+  explains how to get past the Play Protect warning.
+- The game is the same as in 0.2.3. It installs over it; the prepared game,
+  your ISO and your saves are kept.
+
 ## 0.2.3 (2026-12-30, Android and Wear OS)
 
 - Both apps now run on 64-bit and 32-bit systems: each APK carries arm64-v8a
