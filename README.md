@@ -1,16 +1,31 @@
-# Portable Ops Native
+# Portable Ops Native for Android and Wear OS
 
-Native PC ports of Metal Gear Solid: Portable Ops and Portable Ops+, built by
-static recompilation on [PortableKit](https://github.com/zexk/PortableKit).
-Linux and Windows, Vulkan and SDL3.
+[![Release](https://img.shields.io/github/v/release/gusdslara/portable-ops-native-android?sort=semver)](https://github.com/gusdslara/portable-ops-native-android/releases/latest)
+[![Android build](https://github.com/gusdslara/portable-ops-native-android/actions/workflows/android.yml/badge.svg)](https://github.com/gusdslara/portable-ops-native-android/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**This fork** adds an Android build of Portable Ops (ULUS-10202) for phones
-and handhelds, and for Wear OS watches, 64-bit and 32-bit. Bring your own game: the app
-compiles your ISO on your device. See [Android and Wear OS](#android-and-wear-os).
-Upstream: [zexk/portable-ops-native](https://github.com/zexk/portable-ops-native).
+**This is a fork of [portable-ops-native](https://github.com/zexk/portable-ops-native) by zexk**, native ports of
+Metal Gear Solid: Portable Ops and Portable Ops+ built by static recompilation on
+[PortableKit](https://github.com/zexk/PortableKit). The port and the recompiler are theirs: for the game work, for
+Windows and Linux, and for Portable Ops+, go to the original. It also has its own Android app for 64-bit phones now.
+Our version adds, for Portable Ops (USA, ULUS-10202):
 
-Desktop packages are not available yet; Android and Wear OS packages are in the [releases](https://github.com/gusdslara/portable-ops-native-android/releases).
-[Build from source](docs/BUILDING.md) or check the [release status](docs/RELEASE.md).
+- a **Wear OS app**, with a picture and touch controls laid out for a round watch;
+- **32-bit ARM**, which most watches need, next to 64-bit, on the watch and the phone;
+- **translation on the device**: the app compiles your own ISO, so the APKs carry no game code;
+- **ISO transfer to the watch** by QR code, or by the watch's own network when there is no Wi-Fi.
+
+> **Bring your own game.** We do not host, include, send or link to disc images or BIOS files. You need your own,
+> legally obtained copy of the game as an ISO.
+
+**How the game runs:** recompiled. The game's PSP code becomes native code on your device; an interpreter covers each
+level's few start-up instructions and the odd stretch the translator could not reach
+([details](#how-it-works)). The PSP's own system functions, video and sound are reimplemented by PortableKit.
+
+Android and Wear OS packages are in the [releases](https://github.com/gusdslara/portable-ops-native-android/releases).
+This fork publishes no desktop packages: the desktop sections below come from the original, whose
+[releases](https://github.com/zexk/portable-ops-native/releases) have them, and may be older than what it does today.
+To build from source, see [the build notes](docs/BUILDING.md).
 
 ## Features
 
@@ -22,7 +37,7 @@ Desktop packages are not available yet; Android and Wear OS packages are in the 
 - Optional Peace Walker Fulton recovery and crouchwalking in PO
 - PO+ online play through SaveMGO or a private server
 
-## Install
+## Install on a computer
 
 Requires a Vulkan-capable GPU and your own unmodified PSP ISO.
 
@@ -106,7 +121,11 @@ time it starts.
 | APK | Devices | Needs |
 | --- | --- | --- |
 | `*-android.apk` | phones and handhelds, arm64-v8a and armeabi-v7a | Android 10+, Vulkan 1.1 |
-| `*-wearos.apk` | Wear OS watches, armeabi-v7a (most) and arm64-v8a | Vulkan 1.1, about 500 MB free RAM; tested on a Galaxy Watch7 (Wear OS 6) |
+| `*-wearos.apk` | Wear OS watches, armeabi-v7a (most) and arm64-v8a | Vulkan 1.1, about 500 MB free RAM |
+
+**What was tested:** the phone app with the real game on a Galaxy A23 and a Galaxy S23 (64-bit). 32-bit phones and
+64-bit watches were built but not run on a real device, and a play session on a physical watch is not on record for
+the current way of preparing the game. Please report problems with the device model.
 
 ### Play on a phone
 
@@ -192,8 +211,8 @@ saves).
 ## Known issues
 
 - Peace Walker features and multiplayer are experimental.
-- Windows builds have been tested under Wine; native Windows acceptance and
-  full campaign testing are pending.
+- Windows builds have been tested by the original project under Wine; native Windows
+  acceptance and full campaign testing were pending when this fork was last updated from it.
 
 For bug reports, include the build revision (`--version`), game edition, OS,
 GPU/driver and steps to reproduce. See [SUPPORT.md](SUPPORT.md).
