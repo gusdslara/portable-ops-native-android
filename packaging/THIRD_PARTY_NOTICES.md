@@ -2,8 +2,10 @@
 
 Original port code: MIT License, included as the program's `*-LICENSE.txt`.
 This grant does not cover game data, generated game code or third-party code.
-PortableKit: MIT License, `PortableKit-LICENSE.txt`. These local packages
-include precompiled game code; players supply their own disc image.
+PortableKit: MIT License, `PortableKit-LICENSE.txt`. Published packages contain
+no game code or game data: players supply their own disc image, and the app
+translates it on their device. A package you build yourself with your disc does
+contain game code; keep it to yourself.
 
 ## Compiled into the program
 
