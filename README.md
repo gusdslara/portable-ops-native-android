@@ -3,6 +3,7 @@
 [![Release](https://img.shields.io/github/v/release/gusdslara/portable-ops-native-android?sort=semver)](https://github.com/gusdslara/portable-ops-native-android/releases/latest)
 [![Android build](https://github.com/gusdslara/portable-ops-native-android/actions/workflows/android.yml/badge.svg)](https://github.com/gusdslara/portable-ops-native-android/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Listed on recomp.fyi](https://img.shields.io/badge/listed%20on-recomp.fyi-3361d6)](https://recomp.fyi/game/metal-gear-solid-portable-ops-psp)
 
 **This is a fork of [portable-ops-native](https://github.com/zexk/portable-ops-native) by zexk**, native ports of
 Metal Gear Solid: Portable Ops and Portable Ops+ built by static recompilation on
